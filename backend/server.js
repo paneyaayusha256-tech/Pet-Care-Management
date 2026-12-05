@@ -1,0 +1,41 @@
+import 'dotenv/config';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import { initDb } from './src/config/initDb.js';
+import logger from './src/middleware/logger.js';
+import notFound from './src/middleware/notFound.js';
+import errorHandler from './src/middleware/errorHandler.js';
+import authRoutes from './src/routes/authRoutes.js';
+
+const app = express();
+const PORT = Number(process.env.PORT) || 8000;
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(logger);
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    message: 'Server is healthy',
+  });
+});
+
+app.use('/api/auth', authRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+const startServer = async () => {
+  try {
+    await initDb();
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start server:', error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
