@@ -1,6 +1,6 @@
 import { pool } from '../config/db.js';
 
-export const ALLOWED_ROLES = ['pet_owner', 'vet', 'caretaker', 'admin'];
+export const ALLOWED_ROLES = ['pet_owner', 'admin'];
 
 /**
  * Creates the users table if it does not already exist.
@@ -13,7 +13,7 @@ export const createUsersTable = async () => {
       email VARCHAR(255) NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       role VARCHAR(30) NOT NULL DEFAULT 'pet_owner'
-        CHECK (role IN ('pet_owner', 'vet', 'caretaker', 'admin')),
+        CHECK (role IN ('pet_owner', 'admin')),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
     );
   `;
