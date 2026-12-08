@@ -8,14 +8,14 @@ export default function Button({
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
   const variants = {
-    primary: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500',
-    secondary: 'bg-stone-900 text-white hover:bg-stone-800 focus:ring-stone-700',
+    primary: 'bg-[#0e5a49] text-white hover:bg-[#0b493b] focus:ring-[#0e5a49]',
+    secondary: 'bg-slate-900 text-white hover:bg-slate-800 focus:ring-slate-700',
     outline:
-      'border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 focus:ring-teal-500',
-    ghost: 'text-stone-700 hover:bg-stone-100 focus:ring-stone-400',
+      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-[#0e5a49]',
+    ghost: 'text-slate-700 hover:bg-slate-100 focus:ring-slate-400',
   };
 
   const sizes = {
