@@ -1,16 +1,27 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout.jsx';
 import AuthCard from '../components/auth/AuthCard.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
 import { validateLoginForm } from '../utils/validators.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [submittedMessage, setSubmittedMessage] = useState('');
+  const [serverError, setServerError] = useState('');
+  const [infoMessage, setInfoMessage] = useState(
+    location.state?.registered
+      ? 'Account created successfully! Please log in.'
+      : ''
+  );
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -18,18 +29,30 @@ export default function Login() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
-    setSubmittedMessage('');
+    setServerError('');
+    setInfoMessage('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const { isValid, errors: validationErrors } = validateLoginForm(formData);
     setErrors(validationErrors);
+    if (!isValid) return;
 
-    if (isValid) {
-      setSubmittedMessage(
-        'Login form validated! API integration will be connected in the next sprint.'
-      );
+    setSubmitting(true);
+    setServerError('');
+    setInfoMessage('');
+
+    try {
+      await login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      navigate('/dashboard');
+    } catch (error) {
+      setServerError(error.message || 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -71,7 +94,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() =>
-                  setSubmittedMessage(
+                  setInfoMessage(
                     'Password reset flow will be added in a future sprint.'
                   )
                 }
@@ -104,14 +127,20 @@ export default function Login() {
             }
           />
 
-          {submittedMessage && (
+          {infoMessage && (
             <div className="rounded-xl border border-emerald-200 bg-[#e6f3ef] px-4 py-3 text-xs font-medium text-[#0e5a49]">
-              {submittedMessage}
+              {infoMessage}
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="md">
-            Log In &rarr;
+          {serverError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+              {serverError}
+            </div>
+          )}
+
+          <Button type="submit" disabled={submitting} className="w-full" size="md">
+            {submitting ? 'Logging in...' : 'Log In →'}
           </Button>
         </form>
 
