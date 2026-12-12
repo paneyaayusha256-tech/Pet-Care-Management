@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout.jsx';
 import AuthCard from '../components/auth/AuthCard.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
 import { validateRegisterForm } from '../utils/validators.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function Register() {
+  const navigate = useNavigate();
+  const { register } = useAuth();
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,7 +20,8 @@ export default function Register() {
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [submittedMessage, setSubmittedMessage] = useState('');
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, type, value, checked } = e.target;
@@ -27,18 +32,29 @@ export default function Register() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
-    setSubmittedMessage('');
+    setServerError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const { isValid, errors: validationErrors } = validateRegisterForm(formData);
     setErrors(validationErrors);
+    if (!isValid) return;
 
-    if (isValid) {
-      setSubmittedMessage(
-        'Registration form validated! API integration will be connected in the next sprint.'
-      );
+    setSubmitting(true);
+    setServerError('');
+
+    try {
+      await register({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      navigate('/login', { state: { registered: true } });
+    } catch (error) {
+      setServerError(error.message || 'Registration failed. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -159,14 +175,14 @@ export default function Register() {
             )}
           </div>
 
-          {submittedMessage && (
-            <div className="rounded-xl border border-emerald-200 bg-[#e6f3ef] px-4 py-3 text-xs font-medium text-[#0e5a49]">
-              {submittedMessage}
+          {serverError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+              {serverError}
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="md">
-            Create Account &rarr;
+          <Button type="submit" disabled={submitting} className="w-full" size="md">
+            {submitting ? 'Creating Account...' : 'Create Account →'}
           </Button>
         </form>
 
