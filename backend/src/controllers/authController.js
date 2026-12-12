@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import AppError from '../utils/AppError.js';
 import { COOKIE_NAME, cookieOptions, signToken } from '../utils/token.js';
 import { validateLogin, validateRegister } from '../utils/validator.js';
-import { createUser, findByEmail } from '../models/userModel.js';
+import { createUser, findByEmail, findById } from '../models/userModel.js';
 
 const SALT_ROUNDS = 12;
 
@@ -69,4 +69,38 @@ export const login = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+/**
+ * Returns the currently authenticated user's profile.
+ * GET /api/auth/me
+ */
+export const me = async (req, res, next) => {
+  try {
+    const user = await findById(req.userId);
+    if (!user) {
+      throw new AppError('User not found.', 404);
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: { user },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Clears the authentication cookie to log the user out.
+ * POST /api/auth/logout
+ */
+export const logout = (req, res) => {
+  const { maxAge, ...clearOptions } = cookieOptions();
+  res.clearCookie(COOKIE_NAME, clearOptions);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Logged out successfully.',
+  });
 };
