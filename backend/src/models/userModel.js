@@ -50,6 +50,19 @@ export const findById = async (id) => {
 };
 
 /**
+ * Returns all users (excludes password_hash) ordered by newest first.
+ */
+export const findAllUsers = async () => {
+  const { rows } = await pool.query(
+    `SELECT id, name, email, role, created_at
+     FROM users
+     ORDER BY created_at DESC`
+  );
+
+  return rows;
+};
+
+/**
  * Inserts a new user and returns the public user record.
  */
 export const createUser = async ({ name, email, passwordHash, role = 'pet_owner' }) => {
