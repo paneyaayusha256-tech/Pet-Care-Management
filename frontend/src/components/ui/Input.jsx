@@ -16,7 +16,7 @@ export default function Input({
           {label && (
             <label
               htmlFor={id}
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-medium text-[#252C29]"
             >
               {label}
             </label>
@@ -26,27 +26,27 @@ export default function Input({
       )}
       <div className="relative flex items-center">
         {icon && (
-          <span className="pointer-events-none absolute left-3.5 text-slate-400">
+          <span className="pointer-events-none absolute left-3 text-[#777F79]">
             {icon}
           </span>
         )}
         <input
           id={id}
           type={type}
-          className={`w-full rounded-xl border py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
-            icon ? 'pl-10' : 'pl-3.5'
-          } ${rightElement ? 'pr-10' : 'pr-3.5'} ${
+          className={`w-full rounded-lg border bg-white py-2 text-sm text-[#252C29] placeholder:text-[#777F79]/70 focus:outline-none focus:ring-2 transition-colors ${
+            icon ? 'pl-9' : 'pl-3'
+          } ${rightElement ? 'pr-9' : 'pr-3'} ${
             error
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-              : 'border-slate-200 bg-slate-50/70 focus:border-[#0e5a49] focus:bg-white focus:ring-[#0e5a49]/20'
+              ? 'border-[#D92D20] focus:border-[#D92D20] focus:ring-[#D92D20]/15'
+              : 'border-[#E4E4DC] focus:border-[#244D3C] focus:ring-[#244D3C]/15'
           } ${className}`}
           {...props}
         />
         {rightElement && (
-          <span className="absolute right-3 flex items-center">{rightElement}</span>
+          <span className="absolute right-2.5 flex items-center">{rightElement}</span>
         )}
       </div>
-      {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+      {error && <p className="text-xs text-[#B42318]">{error}</p>}
     </div>
   );
 }

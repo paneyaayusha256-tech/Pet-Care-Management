@@ -1,58 +1,65 @@
 import Container from '../layout/Container.jsx';
-import Card from '../ui/Card.jsx';
 
 const FEATURES = [
   {
-    title: 'Pet Profile Management',
+    number: '01',
+    title: 'Digital Pet Health Profiles',
     description:
-      'Store breed, age, gender, weight, and uploaded photos for every pet in one structured profile.',
+      'Maintain structured profiles for every pet including species, breed, age, gender, weight history, and care notes.',
   },
   {
-    title: 'Vaccination & Health Records',
+    number: '02',
+    title: 'Vaccination & Deworming Logs',
     description:
-      'Track vaccinations, deworming doses, and medical documents with clear next due dates.',
+      'Track administered vaccines, parasite treatments, and upcoming due dates so preventative care never slips.',
   },
   {
-    title: 'Medication, Feeding & Weight',
+    number: '03',
+    title: 'Feeding & Medication Schedules',
     description:
-      'Log daily meal portions, medication routines, weight trends, and upcoming care reminders.',
+      'Keep daily meal portions, supplement timings, and prescription dosages clearly documented for every caregiver.',
   },
   {
-    title: 'Care Guides & Admin Console',
+    number: '04',
+    title: 'Curated Guides & Role Access',
     description:
-      'Browse vet-reviewed pet care guides while admins manage users, guides, and system stats.',
+      'Access vet-reviewed care guides while administrators oversee platform users and clinical knowledge.',
   },
 ];
 
 export default function Features() {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="bg-white py-16 sm:py-20 border-b border-[#E4E4DC]">
       <Container>
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Everything you need for organized pet care
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#244D3C]">
+            Platform Capabilities
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#252C29] sm:text-3xl">
+            Designed for calm, accurate pet care management
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Built around real routines for pet owners and PawTrack
-            administrators.
+          <p className="mt-3 text-sm leading-relaxed text-[#777F79] sm:text-base">
+            Replace scattered clinic booklets and notes with a unified record
+            system built for everyday pet owners and administrators.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
           {FEATURES.map((feature) => (
-            <Card key={feature.title} className="flex flex-col justify-between">
-              <div>
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#e6f3ef] text-[#0e5a49] font-bold">
-                  &#10003;
-                </div>
-                <h3 className="text-lg font-semibold text-slate-900">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {feature.description}
-                </p>
-              </div>
-            </Card>
+            <div
+              key={feature.number}
+              className="border-t border-[#E4E4DC] pt-6"
+            >
+              <span className="text-xs font-semibold text-[#8FAF98]">
+                {feature.number}
+              </span>
+              <h3 className="mt-2 text-base font-semibold text-[#252C29]">
+                {feature.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#777F79]">
+                {feature.description}
+              </p>
+            </div>
           ))}
         </div>
       </Container>

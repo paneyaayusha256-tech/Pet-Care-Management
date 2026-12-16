@@ -9,8 +9,10 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors whitespace-nowrap ${
-      isActive ? 'text-[#0e5a49] font-semibold' : 'text-slate-600 hover:text-slate-900'
+    `text-sm transition-colors whitespace-nowrap ${
+      isActive
+        ? 'font-semibold text-[#244D3C]'
+        : 'font-medium text-[#777F79] hover:text-[#252C29]'
     }`;
 
   const handleLogout = async () => {
@@ -20,193 +22,134 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#E4E4DC] bg-white/95 backdrop-blur-xs">
       <Container>
         <div className="flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0e5a49] text-white shadow-xs">
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#244D3C] text-[#F8F8F4]">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="7.5" cy="8.5" r="2" />
                 <circle cx="12" cy="6.5" r="2" />
                 <circle cx="16.5" cy="8.5" r="2" />
                 <path d="M12 10.5c-3.5 0-6 2.5-6 5.2 0 1.8 1.4 3 3.2 3 1 0 1.9-.4 2.8-.4s1.8.4 2.8.4c1.8 0 3.2-1.2 3.2-3 0-2.7-2.5-5.2-6-5.2Z" />
               </svg>
             </span>
-            <div className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-slate-900">
-                PawTrack
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Pet Care Portal
-              </span>
-            </div>
+            <span className="text-base font-semibold tracking-tight text-[#252C29]">
+              PawTrack
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 lg:flex">
+          <nav className="hidden items-center gap-7 md:flex">
+            <NavLink to="/" end className={navLinkClass}>
+              Overview
+            </NavLink>
+            <NavLink to="/care-guides" className={navLinkClass}>
+              Care Guides
+            </NavLink>
+            <NavLink to="/terms" className={navLinkClass}>
+              Terms of Care
+            </NavLink>
             {user ? (
               <>
                 <NavLink to="/dashboard" className={navLinkClass}>
                   Dashboard
                 </NavLink>
-                <NavLink to="/pets" className={navLinkClass}>
-                  My Pets
-                </NavLink>
-                <NavLink to="/medical-records" className={navLinkClass}>
-                  Medical
-                </NavLink>
-                <NavLink to="/care-schedules" className={navLinkClass}>
-                  Schedules
-                </NavLink>
-                <NavLink to="/care-guides" className={navLinkClass}>
-                  Care Guides
-                </NavLink>
-                {user.role === 'admin' && (
-                  <NavLink to="/admin/users" className={navLinkClass}>
-                    Admin Users
-                  </NavLink>
-                )}
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-xl bg-[#0e5a49] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0b493b] cursor-pointer"
+                  className="rounded-lg border border-[#E4E4DC] bg-white px-3.5 py-1.5 text-sm font-medium text-[#252C29] transition-colors hover:bg-[#F8F8F4] cursor-pointer"
                 >
                   Sign Out
                 </button>
               </>
             ) : (
-              <>
-                <NavLink to="/" end className={navLinkClass}>
-                  Home
-                </NavLink>
-                <NavLink to="/care-guides" className={navLinkClass}>
-                  Care Guides
-                </NavLink>
-                <NavLink to="/terms" className={navLinkClass}>
-                  Terms
-                </NavLink>
+              <div className="flex items-center gap-3 pl-2">
                 <NavLink to="/login" className={navLinkClass}>
                   Sign In
                 </NavLink>
                 <Link
                   to="/register"
-                  className="rounded-xl bg-[#0e5a49] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0b493b]"
+                  className="rounded-lg bg-[#244D3C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1B3B2E]"
                 >
                   Get Started
                 </Link>
-              </>
+              </div>
             )}
           </nav>
 
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-[#777F79] hover:bg-[#EDE6D9]/50 hover:text-[#252C29] md:hidden"
             aria-label="Toggle navigation menu"
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {menuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h16" />
               )}
             </svg>
           </button>
         </div>
 
         {menuOpen && (
-          <div className="space-y-2 border-t border-slate-200 py-4 lg:hidden">
+          <div className="space-y-1 border-t border-[#E4E4DC] py-3 md:hidden">
+            <Link
+              to="/"
+              onClick={() => setMenuOpen(false)}
+              className="block rounded-lg px-3 py-2 text-sm font-medium text-[#252C29] hover:bg-[#EDE6D9]/40"
+            >
+              Overview
+            </Link>
+            <Link
+              to="/care-guides"
+              onClick={() => setMenuOpen(false)}
+              className="block rounded-lg px-3 py-2 text-sm font-medium text-[#252C29] hover:bg-[#EDE6D9]/40"
+            >
+              Care Guides
+            </Link>
+            <Link
+              to="/terms"
+              onClick={() => setMenuOpen(false)}
+              className="block rounded-lg px-3 py-2 text-sm font-medium text-[#252C29] hover:bg-[#EDE6D9]/40"
+            >
+              Terms of Care
+            </Link>
             {user ? (
               <>
                 <Link
                   to="/dashboard"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-[#244D3C] hover:bg-[#EDE6D9]/40"
                 >
                   Dashboard
                 </Link>
-                <Link
-                  to="/pets"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  My Pets
-                </Link>
-                <Link
-                  to="/medical-records"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Medical Records
-                </Link>
-                <Link
-                  to="/care-schedules"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Care Schedules
-                </Link>
-                <Link
-                  to="/care-guides"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Care Guides
-                </Link>
-                {user.role === 'admin' && (
-                  <Link
-                    to="/admin/users"
-                    onClick={() => setMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#0e5a49] hover:bg-slate-100"
-                  >
-                    Admin Users
-                  </Link>
-                )}
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="block w-full rounded-xl bg-[#0e5a49] px-3 py-2 text-center text-sm font-semibold text-white hover:bg-[#0b493b] cursor-pointer"
+                  className="mt-2 block w-full rounded-lg border border-[#E4E4DC] bg-white px-3 py-2 text-center text-sm font-medium text-[#252C29] cursor-pointer"
                 >
                   Sign Out
                 </button>
               </>
             ) : (
-              <>
-                <Link
-                  to="/"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/care-guides"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Care Guides
-                </Link>
-                <Link
-                  to="/terms"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Terms
-                </Link>
+              <div className="mt-2 grid grid-cols-2 gap-2 pt-2 border-t border-[#E4E4DC]">
                 <Link
                   to="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-[#E4E4DC] px-3 py-2 text-center text-sm font-medium text-[#252C29]"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-xl bg-[#0e5a49] px-3 py-2 text-center text-sm font-semibold text-white hover:bg-[#0b493b]"
+                  className="rounded-lg bg-[#244D3C] px-3 py-2 text-center text-sm font-medium text-white"
                 >
                   Get Started
                 </Link>
-              </>
+              </div>
             )}
           </div>
         )}
