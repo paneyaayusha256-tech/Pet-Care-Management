@@ -6,7 +6,7 @@ import CallToAction from '../components/landing/CallToAction.jsx';
 
 export default function Home() {
   return (
-    <Layout>
+    <Layout variant="public">
       <Hero />
       <Features />
       <HowItWorks />

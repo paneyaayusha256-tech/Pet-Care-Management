@@ -4,27 +4,29 @@ import Button from '../ui/Button.jsx';
 
 export default function CallToAction() {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="bg-[#F8F8F4] pb-20 pt-4">
       <Container>
-        <div className="rounded-3xl bg-[#0e5a49] px-6 py-12 text-center text-white shadow-lg sm:px-12">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Ready to organize your pet&apos;s care?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-base text-emerald-100">
-            Join PawTrack today to keep health records, appointments, and daily
-            routines in one synchronized space.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-xl bg-[#244D3C] px-8 py-10 text-white sm:flex-row sm:items-center sm:px-12">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Start organizing your pet&apos;s health records today.
+            </h2>
+            <p className="mt-2 text-sm text-[#EDE6D9]/90">
+              Create your free PawTrack account to keep vaccinations, schedules,
+              and care notes structured.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
             <Link to="/register">
               <Button variant="secondary" size="lg">
-                Get Started Now
+                Get Started
               </Button>
             </Link>
             <Link to="/terms">
               <Button
                 variant="outline"
                 size="lg"
-                className="border-emerald-300/60 bg-transparent text-white hover:bg-white/10"
+                className="border-white/25 bg-transparent text-white hover:bg-white/10"
               >
                 Terms of Care
               </Button>

@@ -3,50 +3,50 @@ import Container from '../layout/Container.jsx';
 const STEPS = [
   {
     step: '01',
-    title: 'Create Your Account',
+    title: 'Create your account',
     description:
-      'Register in seconds as a Pet Owner or Admin to access your PawTrack portal.',
+      'Register in under a minute to open your personal PawTrack workspace.',
   },
   {
     step: '02',
-    title: 'Add Pet Profiles & Records',
+    title: 'Add pet profiles',
     description:
-      'Record your pets’ details, vaccinations, deworming dates, and medical documents.',
+      'Record each companion’s breed, age, weight, and health status.',
   },
   {
     step: '03',
-    title: 'Track Reminders & Guides',
+    title: 'Track ongoing care',
     description:
-      'Stay ahead of feeding routines, medication doses, weight logs, and care guides.',
+      'Review vaccination timelines, feeding routines, and veterinary guides in one place.',
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section className="border-y border-slate-200 bg-white py-16 sm:py-20">
+    <section className="bg-[#F8F8F4] py-16 sm:py-20">
       <Container>
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            How PawTrack works
-          </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Three simple steps to keep every companion&apos;s care on track.
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#244D3C]">
+            Workflow
           </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#252C29] sm:text-3xl">
+            How PawTrack fits into daily care
+          </h2>
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           {STEPS.map((item) => (
             <div
               key={item.step}
-              className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
+              className="rounded-xl border border-[#E4E4DC] bg-white p-6"
             >
-              <span className="text-sm font-bold text-[#0e5a49]">
+              <span className="inline-block rounded-md bg-[#EDE6D9] px-2.5 py-1 text-xs font-semibold text-[#244D3C]">
                 Step {item.step}
               </span>
-              <h3 className="mt-2 text-lg font-semibold text-slate-900">
+              <h3 className="mt-4 text-base font-semibold text-[#252C29]">
                 {item.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-[#777F79]">
                 {item.description}
               </p>
             </div>
