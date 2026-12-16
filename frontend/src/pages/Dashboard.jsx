@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout.jsx';
 import Container from '../components/layout/Container.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -102,36 +102,44 @@ export default function Dashboard() {
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="bg-white">
-              <p className="text-sm font-semibold text-slate-900">My Pets</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Manage pet profiles, breeds, ages, and photos.
-              </p>
-            </Card>
-            <Card className="bg-white">
-              <p className="text-sm font-semibold text-slate-900">
-                Vaccination &amp; Medical
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Track vaccines, deworming, and medical documents.
-              </p>
-            </Card>
-            <Card className="bg-white">
-              <p className="text-sm font-semibold text-slate-900">
-                Medication &amp; Feeding
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Organize daily meal portions and medication schedules.
-              </p>
-            </Card>
-            <Card className="bg-white">
-              <p className="text-sm font-semibold text-slate-900">
-                Pet Care Guides
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Read nutrition, grooming, and preventive care articles.
-              </p>
-            </Card>
+            <Link to="/pets">
+              <Card className="h-full bg-white transition-colors hover:border-[#0e5a49]/50">
+                <p className="text-sm font-semibold text-slate-900">My Pets</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Manage pet profiles, breeds, ages, and photos.
+                </p>
+              </Card>
+            </Link>
+            <Link to="/medical-records">
+              <Card className="h-full bg-white transition-colors hover:border-[#0e5a49]/50">
+                <p className="text-sm font-semibold text-slate-900">
+                  Vaccination &amp; Medical
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Track vaccines, deworming, and medical documents.
+                </p>
+              </Card>
+            </Link>
+            <Link to="/care-schedules">
+              <Card className="h-full bg-white transition-colors hover:border-[#0e5a49]/50">
+                <p className="text-sm font-semibold text-slate-900">
+                  Medication &amp; Feeding
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Organize daily meal portions and medication schedules.
+                </p>
+              </Card>
+            </Link>
+            <Link to="/care-guides">
+              <Card className="h-full bg-white transition-colors hover:border-[#0e5a49]/50">
+                <p className="text-sm font-semibold text-slate-900">
+                  Pet Care Guides
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Read nutrition, grooming, and preventive care articles.
+                </p>
+              </Card>
+            </Link>
           </div>
         </div>
       </Container>
