@@ -75,7 +75,7 @@ export default function Login() {
                 Owner or Admin
               </span>
             }
-            placeholder="aayusha@example.com"
+            placeholder="name@pawcare.com"
             value={formData.email}
             onChange={handleChange}
             error={errors.email}

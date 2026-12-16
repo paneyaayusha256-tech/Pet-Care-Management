@@ -1,12 +1,26 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_DOMAIN = '@pawcare.com';
+
+function validatePawCareEmail(email) {
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed) {
+    return 'Email address is required.';
+  }
+  if (!EMAIL_REGEX.test(trimmed)) {
+    return 'Please enter a valid email address.';
+  }
+  if (!trimmed.endsWith(ALLOWED_DOMAIN)) {
+    return 'Only @pawcare.com email addresses are allowed.';
+  }
+  return '';
+}
 
 export function validateLoginForm({ email, password }) {
   const errors = {};
 
-  if (!email.trim()) {
-    errors.email = 'Email address is required.';
-  } else if (!EMAIL_REGEX.test(email.trim())) {
-    errors.email = 'Please enter a valid email address.';
+  const emailError = validatePawCareEmail(email);
+  if (emailError) {
+    errors.email = emailError;
   }
 
   if (!password) {
@@ -34,10 +48,9 @@ export function validateRegisterForm({
     errors.name = 'Full name must be at least 2 characters.';
   }
 
-  if (!email.trim()) {
-    errors.email = 'Email address is required.';
-  } else if (!EMAIL_REGEX.test(email.trim())) {
-    errors.email = 'Please enter a valid email address.';
+  const emailError = validatePawCareEmail(email);
+  if (emailError) {
+    errors.email = emailError;
   }
 
   if (!password) {
