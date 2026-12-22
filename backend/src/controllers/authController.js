@@ -2,7 +2,12 @@ import bcrypt from 'bcryptjs';
 import AppError from '../utils/AppError.js';
 import { COOKIE_NAME, cookieOptions, signToken } from '../utils/token.js';
 import { validateLogin, validateRegister } from '../utils/validator.js';
-import { createUser, findByEmail, findById } from '../models/userModel.js';
+import {
+  createUser,
+  findByEmail,
+  findById,
+  updateProfileById,
+} from '../models/userModel.js';
 
 const SALT_ROUNDS = 12;
 
@@ -14,13 +19,24 @@ export const register = async (req, res, next) => {
   try {
     const { name, email, password, role } = validateRegister(req.body || {});
 
+    if (role === 'pet_owner' && !req.file) {
+      throw new AppError('Profile picture is required for pet owners.', 400);
+    }
+
     const existingUser = await findByEmail(email);
     if (existingUser) {
       throw new AppError('Email is already registered.', 409);
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const user = await createUser({ name, email, passwordHash, role });
+    const profilePicture = req.file ? `/uploads/${req.file.filename}` : '';
+    const user = await createUser({
+      name,
+      email,
+      passwordHash,
+      role,
+      profilePicture,
+    });
 
     res.status(201).json({
       status: 'success',
@@ -62,6 +78,7 @@ export const login = async (req, res, next) => {
           name: user.name,
           email: user.email,
           role: user.role,
+          profile_picture: user.profile_picture,
           created_at: user.created_at,
         },
       },
@@ -103,4 +120,39 @@ export const logout = (req, res) => {
     status: 'success',
     message: 'Logged out successfully.',
   });
+};
+
+/**
+ * Updates the logged-in user's name and/or profile picture.
+ * PUT /api/auth/profile
+ */
+export const updateProfile = async (req, res, next) => {
+  try {
+    const existing = await findById(req.userId);
+    if (!existing) {
+      throw new AppError('User not found.', 404);
+    }
+
+    const name =
+      req.body?.name !== undefined
+        ? String(req.body.name).trim()
+        : existing.name;
+    if (!name || name.length < 2) {
+      throw new AppError('Name must be at least 2 characters long.', 400);
+    }
+
+    const profilePicture = req.file
+      ? `/uploads/${req.file.filename}`
+      : existing.profile_picture || '';
+
+    const user = await updateProfileById(req.userId, { name, profilePicture });
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Profile updated successfully.',
+      data: { user },
+    });
+  } catch (error) {
+    next(error);
+  }
 };
