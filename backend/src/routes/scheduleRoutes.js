@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import {
+  createSchedule,
+  deleteSchedule,
+  getScheduleById,
+  getSchedules,
+  updateSchedule,
+} from '../controllers/scheduleController.js';
+import { protect } from '../middleware/authMiddleware.js';
+
+const router = Router();
+
+router.use(protect);
+
+router.route('/').get(getSchedules).post(createSchedule);
+router.route('/:id').get(getScheduleById).put(updateSchedule).delete(deleteSchedule);
+
+export default router;
