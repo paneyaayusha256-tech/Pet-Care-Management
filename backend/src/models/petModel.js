@@ -16,12 +16,16 @@ export const createPetsTable = async () => {
       weight DECIMAL(6, 2),
       status VARCHAR(40) NOT NULL DEFAULT 'Healthy',
       notes TEXT DEFAULT '',
+      photo_url TEXT DEFAULT '',
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
     );
   `;
 
   await pool.query(query);
+  await pool.query(
+    `ALTER TABLE pets ADD COLUMN IF NOT EXISTS photo_url TEXT DEFAULT '';`
+  );
 };
 
 /**
@@ -78,12 +82,13 @@ export const insertPet = async ({
   weight = null,
   status = 'Healthy',
   notes = '',
+  photoUrl = '',
 }) => {
   const { rows } = await pool.query(
-    `INSERT INTO pets (user_id, name, species, breed, age, gender, weight, status, notes)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `INSERT INTO pets (user_id, name, species, breed, age, gender, weight, status, notes, photo_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      RETURNING *`,
-    [userId, name, species, breed, age, gender, weight, status, notes]
+    [userId, name, species, breed, age, gender, weight, status, notes, photoUrl]
   );
   return rows[0];
 };
@@ -93,7 +98,7 @@ export const insertPet = async ({
  */
 export const updatePetById = async (
   id,
-  { name, species, breed, age, gender, weight, status, notes }
+  { name, species, breed, age, gender, weight, status, notes, photoUrl }
 ) => {
   const { rows } = await pool.query(
     `UPDATE pets
@@ -105,10 +110,11 @@ export const updatePetById = async (
          weight = $6,
          status = $7,
          notes = $8,
+         photo_url = $9,
          updated_at = CURRENT_TIMESTAMP
-     WHERE id = $9
+     WHERE id = $10
      RETURNING *`,
-    [name, species, breed, age, gender, weight, status, notes, id]
+    [name, species, breed, age, gender, weight, status, notes, photoUrl, id]
   );
   return rows[0] || null;
 };

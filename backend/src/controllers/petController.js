@@ -111,7 +111,8 @@ export const getPetById = async (req, res, next) => {
 export const createPet = async (req, res, next) => {
   try {
     const payload = parsePetPayload(req.body);
-    const pet = await insertPet({ userId: req.userId, ...payload });
+    const photoUrl = req.file ? `/uploads/${req.file.filename}` : '';
+    const pet = await insertPet({ userId: req.userId, ...payload, photoUrl });
 
     res.status(201).json({
       status: 'success',
@@ -136,7 +137,10 @@ export const updatePet = async (req, res, next) => {
     assertOwnership(existing, req);
 
     const payload = parsePetPayload(req.body, existing);
-    const pet = await updatePetById(req.params.id, payload);
+    const photoUrl = req.file
+      ? `/uploads/${req.file.filename}`
+      : existing.photo_url || '';
+    const pet = await updatePetById(req.params.id, { ...payload, photoUrl });
 
     res.status(200).json({
       status: 'success',
