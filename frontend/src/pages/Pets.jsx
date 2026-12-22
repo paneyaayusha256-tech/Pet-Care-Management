@@ -7,6 +7,7 @@ import Modal from '../components/ui/Modal.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import { createPet, deletePet, getPets, updatePet } from '../api/pets.js';
+import { resolveAssetUrl } from '../api/client.js';
 import { useAuth } from '../hooks/useAuth.js';
 
 const EMPTY_FORM = {
@@ -35,6 +36,8 @@ export default function Pets() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -68,6 +71,8 @@ export default function Pets() {
   const openCreateModal = () => {
     setEditingId(null);
     setFormData(EMPTY_FORM);
+    setPhotoFile(null);
+    setPhotoPreview('');
     setFormError('');
     setFormOpen(true);
   };
@@ -84,6 +89,8 @@ export default function Pets() {
       status: pet.status || 'Healthy',
       notes: pet.notes || '',
     });
+    setPhotoFile(null);
+    setPhotoPreview(pet.photo_url ? resolveAssetUrl(pet.photo_url) : '');
     setFormError('');
     setFormOpen(true);
   };
@@ -92,6 +99,13 @@ export default function Pets() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setFormError('');
+  };
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e) => {
@@ -104,11 +118,18 @@ export default function Pets() {
     setSaving(true);
     setFormError('');
     try {
-      const payload = {
-        ...formData,
-        name: formData.name.trim(),
-        weight: formData.weight === '' ? null : Number(formData.weight),
-      };
+      const payload = new FormData();
+      payload.append('name', formData.name.trim());
+      payload.append('species', formData.species);
+      payload.append('breed', formData.breed);
+      payload.append('age', formData.age);
+      payload.append('gender', formData.gender);
+      payload.append('weight', formData.weight === '' ? '' : String(formData.weight));
+      payload.append('status', formData.status);
+      payload.append('notes', formData.notes);
+      if (photoFile) {
+        payload.append('photo', photoFile);
+      }
 
       if (editingId) {
         const res = await updatePet(editingId, payload);
@@ -137,6 +158,8 @@ export default function Pets() {
       setFormOpen(false);
       setEditingId(null);
       setFormData(EMPTY_FORM);
+      setPhotoFile(null);
+      setPhotoPreview('');
     } catch (err) {
       setFormError(err.message || 'Failed to save pet profile.');
     } finally {
@@ -190,7 +213,7 @@ export default function Pets() {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 space-y-6">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#E4E4DC] pb-6 sm:flex-row sm:items-end">
           <div>
@@ -203,7 +226,7 @@ export default function Pets() {
             <p className="mt-1 text-xs text-[#777F79]">
               {user?.role === 'admin'
                 ? 'Viewing all registered pet profiles across PawTrack.'
-                : 'Manage companion profiles, weight baselines, and health status.'}
+                : 'Manage companion profiles, photos, weight baselines, and health status.'}
             </p>
           </div>
           <Button onClick={openCreateModal}>+ Add Pet Profile</Button>
@@ -253,7 +276,6 @@ export default function Pets() {
           </div>
         </div>
 
-        {/* Main Split View: Table + Selected Digital Health Record */}
         {loading ? (
           <div className="rounded-xl border border-[#E4E4DC] bg-white p-8 text-sm text-[#777F79]">
             Loading pet profiles...
@@ -300,13 +322,28 @@ export default function Pets() {
                           }`}
                         >
                           <td className="px-4 py-3.5">
-                            <p className="font-semibold text-[#252C29]">
-                              {pet.name}
-                            </p>
-                            <p className="text-xs text-[#777F79]">
-                              {pet.species}
-                              {pet.breed ? ` • ${pet.breed}` : ''}
-                            </p>
+                            <div className="flex items-center gap-3">
+                              {pet.photo_url ? (
+                                <img
+                                  src={resolveAssetUrl(pet.photo_url)}
+                                  alt={pet.name}
+                                  className="h-9 w-9 shrink-0 rounded-lg object-cover border border-[#E4E4DC]"
+                                />
+                              ) : (
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EDE6D9] text-xs font-semibold text-[#244D3C]">
+                                  {pet.name?.slice(0, 2).toUpperCase()}
+                                </div>
+                              )}
+                              <div>
+                                <p className="font-semibold text-[#252C29]">
+                                  {pet.name}
+                                </p>
+                                <p className="text-xs text-[#777F79]">
+                                  {pet.species}
+                                  {pet.breed ? ` • ${pet.breed}` : ''}
+                                </p>
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3.5 text-xs text-[#777F79]">
                             {pet.age || '—'}
@@ -352,9 +389,17 @@ export default function Pets() {
                 <div className="rounded-xl border border-[#E4E4DC] bg-white p-6 space-y-5">
                   <div className="flex items-start justify-between gap-3 border-b border-[#E4E4DC] pb-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#244D3C] text-base font-semibold text-white">
-                        {selectedPet.name?.slice(0, 2).toUpperCase()}
-                      </div>
+                      {selectedPet.photo_url ? (
+                        <img
+                          src={resolveAssetUrl(selectedPet.photo_url)}
+                          alt={selectedPet.name}
+                          className="h-14 w-14 shrink-0 rounded-xl object-cover border border-[#E4E4DC]"
+                        />
+                      ) : (
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#244D3C] text-base font-semibold text-white">
+                          {selectedPet.name?.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <div>
                         <h2 className="text-lg font-semibold text-[#252C29]">
                           {selectedPet.name}
@@ -450,10 +495,39 @@ export default function Pets() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingId ? 'Edit Pet Profile' : 'Add Pet Profile'}
-        subtitle="Maintain accurate health and identification details."
+        subtitle="Maintain accurate health, photo, and identification details."
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2 flex items-center gap-4 rounded-lg border border-[#E4E4DC] bg-[#F8F8F4]/60 p-3">
+            {photoPreview ? (
+              <img
+                src={photoPreview}
+                alt="Pet preview"
+                className="h-12 w-12 shrink-0 rounded-lg object-cover border border-[#E4E4DC]"
+              />
+            ) : (
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#EDE6D9] text-xs font-semibold text-[#244D3C]">
+                Photo
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="pet-photo"
+                className="block text-xs font-medium text-[#252C29]"
+              >
+                Pet Photo (Optional)
+              </label>
+              <input
+                id="pet-photo"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handlePhotoChange}
+                className="mt-1 block w-full text-xs text-[#777F79] file:mr-3 file:rounded-md file:border file:border-[#E4E4DC] file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#252C29] cursor-pointer"
+              />
+            </div>
+          </div>
+
           <Input
             id="pet-name"
             name="name"
