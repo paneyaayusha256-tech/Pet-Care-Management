@@ -1,9 +1,16 @@
 import { Router } from 'express';
-import { getAllUsers } from '../controllers/adminController.js';
+import {
+  deleteUser,
+  getAllUsers,
+  updateUser,
+} from '../controllers/adminController.js';
 import { authorize, protect } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.get('/users', protect, authorize('admin'), getAllUsers);
+router.use(protect, authorize('admin'));
+
+router.get('/users', getAllUsers);
+router.route('/users/:id').put(updateUser).delete(deleteUser);
 
 export default router;
