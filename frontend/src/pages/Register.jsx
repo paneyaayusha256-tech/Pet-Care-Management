@@ -19,6 +19,8 @@ export default function Register() {
     confirmPassword: '',
     agreedToTerms: false,
   });
+  const [profileImage, setProfileImage] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -36,21 +38,39 @@ export default function Register() {
     setServerError('');
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfileImage(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    if (errors.profileImage) {
+      setErrors((prev) => ({ ...prev, profileImage: '' }));
+    }
+    setServerError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { isValid, errors: validationErrors } = validateRegisterForm(formData);
+    if (!profileImage) {
+      validationErrors.profileImage =
+        'Profile picture is required for Pet Owner accounts.';
+    }
+
     setErrors(validationErrors);
-    if (!isValid) return;
+    if (!isValid || !profileImage) return;
 
     setSubmitting(true);
     setServerError('');
 
     try {
-      await register({
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        password: formData.password,
-      });
+      const payload = new FormData();
+      payload.append('name', formData.name.trim());
+      payload.append('email', formData.email.trim());
+      payload.append('password', formData.password);
+      payload.append('profile_picture', profileImage);
+
+      await register(payload);
       navigate('/login', { state: { registered: true } });
     } catch (error) {
       setServerError(error.message || 'Registration failed. Please try again.');
@@ -67,12 +87,56 @@ export default function Register() {
         subtitle="Set up your portal to manage pet profiles, schedules, and health records."
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {/* Mandatory Profile Picture */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="profileImage"
+                className="block text-xs font-medium text-[#252C29]"
+              >
+                Profile Picture *
+              </label>
+              <span className="text-[11px] text-[#777F79]">
+                Required for Pet Owners
+              </span>
+            </div>
+            <div className="flex items-center gap-4 rounded-lg border border-[#E4E4DC] bg-[#F8F8F4]/60 p-3">
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Profile preview"
+                  className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#E4E4DC]"
+                />
+              ) : (
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EDE6D9] text-xs font-semibold text-[#244D3C]">
+                  Photo
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <input
+                  id="profileImage"
+                  name="profileImage"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleImageChange}
+                  className="block w-full text-xs text-[#777F79] file:mr-3 file:rounded-md file:border file:border-[#E4E4DC] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#252C29] hover:file:bg-[#EDE6D9]/40 cursor-pointer"
+                />
+                <p className="mt-1 text-[11px] text-[#777F79]">
+                  JPG, PNG, or WEBP up to 5MB.
+                </p>
+              </div>
+            </div>
+            {errors.profileImage && (
+              <p className="text-xs text-[#B42318]">{errors.profileImage}</p>
+            )}
+          </div>
+
           <Input
             id="name"
             name="name"
             type="text"
             label="Full Name"
-            placeholder="Aayusha Pandey"
+            placeholder="Maya Sharma"
             value={formData.name}
             onChange={handleChange}
             error={errors.name}
