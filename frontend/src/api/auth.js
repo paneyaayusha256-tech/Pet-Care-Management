@@ -1,9 +1,10 @@
 import { apiRequest } from './client.js';
 
 export function registerUser(userData) {
+  const body = userData instanceof FormData ? userData : JSON.stringify(userData);
   return apiRequest('/auth/register', {
     method: 'POST',
-    body: JSON.stringify(userData),
+    body,
   });
 }
 
@@ -23,5 +24,14 @@ export function logoutUser() {
 export function getCurrentUser() {
   return apiRequest('/auth/me', {
     method: 'GET',
+  });
+}
+
+export function updateProfileApi(profileData) {
+  const body =
+    profileData instanceof FormData ? profileData : JSON.stringify(profileData);
+  return apiRequest('/auth/profile', {
+    method: 'PUT',
+    body,
   });
 }

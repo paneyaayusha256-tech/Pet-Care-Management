@@ -9,16 +9,18 @@ export function getPetById(id) {
 }
 
 export function createPet(petData) {
+  const body = petData instanceof FormData ? petData : JSON.stringify(petData);
   return apiRequest('/pets', {
     method: 'POST',
-    body: JSON.stringify(petData),
+    body,
   });
 }
 
 export function updatePet(id, petData) {
+  const body = petData instanceof FormData ? petData : JSON.stringify(petData);
   return apiRequest(`/pets/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(petData),
+    body,
   });
 }
 
