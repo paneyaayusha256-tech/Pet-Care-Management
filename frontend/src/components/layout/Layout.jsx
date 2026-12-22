@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import { resolveAssetUrl } from '../../api/client.js';
 
 const OWNER_NAV = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -129,9 +130,17 @@ export default function Layout({ children, variant = 'auto' }) {
 
       <div className="border-t border-[#E4E4DC] p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE6D9] text-xs font-semibold text-[#244D3C]">
-            {initials}
-          </div>
+          {user?.profile_picture ? (
+            <img
+              src={resolveAssetUrl(user.profile_picture)}
+              alt={user.name}
+              className="h-9 w-9 shrink-0 rounded-full object-cover border border-[#E4E4DC]"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE6D9] text-xs font-semibold text-[#244D3C]">
+              {initials}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-[#252C29]">
               {user?.name}
