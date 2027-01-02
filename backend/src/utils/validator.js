@@ -2,19 +2,13 @@ import AppError from './AppError.js';
 import { ALLOWED_ROLES } from '../models/userModel.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALLOWED_DOMAIN = '@pawcare.com';
 
-const assertValidPawCareEmail = (email) => {
+const normalizeAndValidateEmail = (email) => {
   if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
     throw new AppError('Please provide a valid email address.', 400);
   }
 
-  const normalized = email.trim().toLowerCase();
-  if (!normalized.endsWith(ALLOWED_DOMAIN)) {
-    throw new AppError('Only @pawcare.com email addresses are allowed.', 400);
-  }
-
-  return normalized;
+  return email.trim().toLowerCase();
 };
 
 /**
@@ -25,7 +19,7 @@ export const validateRegister = ({ name, email, password, role }) => {
     throw new AppError('Name must be at least 2 characters long.', 400);
   }
 
-  const normalizedEmail = assertValidPawCareEmail(email);
+  const normalizedEmail = normalizeAndValidateEmail(email);
 
   if (!password || typeof password !== 'string' || password.length < 6) {
     throw new AppError('Password must be at least 6 characters long.', 400);
@@ -51,7 +45,7 @@ export const validateRegister = ({ name, email, password, role }) => {
  * Validates and normalizes login input.
  */
 export const validateLogin = ({ email, password }) => {
-  const normalizedEmail = assertValidPawCareEmail(email);
+  const normalizedEmail = normalizeAndValidateEmail(email);
 
   if (!password || typeof password !== 'string') {
     throw new AppError('Password is required.', 400);
@@ -59,6 +53,32 @@ export const validateLogin = ({ email, password }) => {
 
   return {
     email: normalizedEmail,
+    password,
+  };
+};
+
+/**
+ * Validates forgot-password email input.
+ */
+export const validateForgotPassword = ({ email }) => {
+  const normalizedEmail = normalizeAndValidateEmail(email);
+  return { email: normalizedEmail };
+};
+
+/**
+ * Validates reset-password token and new password input.
+ */
+export const validateResetPassword = ({ token, password }) => {
+  if (!token || typeof token !== 'string' || token.trim().length < 10) {
+    throw new AppError('Invalid or missing reset token.', 400);
+  }
+
+  if (!password || typeof password !== 'string' || password.length < 6) {
+    throw new AppError('New password must be at least 6 characters long.', 400);
+  }
+
+  return {
+    token: token.trim(),
     password,
   };
 };
