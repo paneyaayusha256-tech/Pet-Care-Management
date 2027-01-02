@@ -147,7 +147,7 @@ export default function Register() {
             name="email"
             type="email"
             label="Email Address"
-            placeholder="name@pawcare.com"
+            placeholder="you@gmail.com"
             value={formData.email}
             onChange={handleChange}
             error={errors.email}

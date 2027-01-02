@@ -7,11 +7,13 @@ import Button from '../components/ui/Button.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import { validateLoginForm } from '../utils/validators.js';
 import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
+  const { showToast } = useToast();
 
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -49,9 +51,12 @@ export default function Login() {
         email: formData.email.trim(),
         password: formData.password,
       });
+      showToast('Welcome back to PawTrack!', 'success');
       navigate('/dashboard');
     } catch (error) {
-      setServerError(error.message || 'Invalid email or password.');
+      const msg = error.message || 'Invalid email or password.';
+      setServerError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -75,7 +80,7 @@ export default function Login() {
                 Owner or Admin
               </span>
             }
-            placeholder="name@pawcare.com"
+            placeholder="you@gmail.com"
             value={formData.email}
             onChange={handleChange}
             error={errors.email}
@@ -87,17 +92,12 @@ export default function Login() {
             type={showPassword ? 'text' : 'password'}
             label="Password"
             rightLabel={
-              <button
-                type="button"
-                onClick={() =>
-                  setInfoMessage(
-                    'Password reset will be available in an upcoming update.'
-                  )
-                }
-                className="text-[11px] font-medium text-[#244D3C] hover:underline cursor-pointer"
+              <Link
+                to="/forgot-password"
+                className="text-[11px] font-medium text-[#244D3C] hover:underline"
               >
                 Forgot Password?
-              </button>
+              </Link>
             }
             placeholder="Enter your password"
             value={formData.password}
