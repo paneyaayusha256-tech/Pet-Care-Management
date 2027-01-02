@@ -1,7 +1,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALLOWED_DOMAIN = '@pawcare.com';
 
-function validatePawCareEmail(email) {
+function validateEmail(email) {
   const trimmed = email.trim().toLowerCase();
   if (!trimmed) {
     return 'Email address is required.';
@@ -9,16 +8,13 @@ function validatePawCareEmail(email) {
   if (!EMAIL_REGEX.test(trimmed)) {
     return 'Please enter a valid email address.';
   }
-  if (!trimmed.endsWith(ALLOWED_DOMAIN)) {
-    return 'Only @pawcare.com email addresses are allowed.';
-  }
   return '';
 }
 
 export function validateLoginForm({ email, password }) {
   const errors = {};
 
-  const emailError = validatePawCareEmail(email);
+  const emailError = validateEmail(email);
   if (emailError) {
     errors.email = emailError;
   }
@@ -48,7 +44,7 @@ export function validateRegisterForm({
     errors.name = 'Full name must be at least 2 characters.';
   }
 
-  const emailError = validatePawCareEmail(email);
+  const emailError = validateEmail(email);
   if (emailError) {
     errors.email = emailError;
   }
@@ -67,6 +63,39 @@ export function validateRegisterForm({
 
   if (!agreedToTerms) {
     errors.agreedToTerms = 'You must accept the Terms and Conditions.';
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function validateForgotPasswordForm({ email }) {
+  const errors = {};
+  const emailError = validateEmail(email);
+  if (emailError) {
+    errors.email = emailError;
+  }
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function validateResetPasswordForm({ password, confirmPassword }) {
+  const errors = {};
+
+  if (!password) {
+    errors.password = 'New password is required.';
+  } else if (password.length < 6) {
+    errors.password = 'Password must be at least 6 characters.';
+  }
+
+  if (!confirmPassword) {
+    errors.confirmPassword = 'Please confirm your new password.';
+  } else if (confirmPassword !== password) {
+    errors.confirmPassword = 'Passwords do not match.';
   }
 
   return {
