@@ -118,6 +118,18 @@ export const updateUserById = async (id, { name, role }) => {
   return rows[0] || null;
 };
 
+export const updatePasswordById = async (id, passwordHash) => {
+  const { rows } = await pool.query(
+    `UPDATE users
+     SET password_hash = $1
+     WHERE id = $2
+     RETURNING id, name, email, role`,
+    [passwordHash, id]
+  );
+
+  return rows[0] || null;
+};
+
 /**
  * Deletes a user by ID (admin).
  */
